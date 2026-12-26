@@ -5,6 +5,8 @@ Sundays, public holidays and eves are displayed in red. Eves are not public
 holidays by themselves, and whether someone
 has the day off depends on their workplace and agreement.
 
+Website: https://arminsha.github.io/
+
 ## Run locally
 
 Install the Go version specified in `go.mod` and Node.js 20 or newer for the

@@ -11,7 +11,7 @@ import (
 	"path/filepath"
 	"time"
 
-	"github.com/ArminsHA/week-calendar/internal/calendar"
+	"github.com/ArminsHA/ArminsHA.github.io/internal/calendar"
 )
 
 //go:embed page.html

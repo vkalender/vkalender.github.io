@@ -7,7 +7,7 @@ const path = require("node:path");
 const page = fs.readFileSync(path.join(__dirname, "page.html"), "utf8");
 const script = page.match(/<script>([\s\S]*?)<\/script>/)[1];
 
-function openCalendar(year, month, initialTime) {
+function openCalendar(year, month, initialTime, baseURI = "https://example.test/week-calendar/2024/12/index.html") {
   let now = initialTime;
   class Clock extends Date {
     constructor() { super(now); }
@@ -43,7 +43,7 @@ function openCalendar(year, month, initialTime) {
   };
   const link = {};
   const document = {
-    baseURI: "https://example.test/week-calendar/2024/12/index.html",
+    baseURI,
     getElementById(id) { return id === "jump" ? form : link; },
     querySelector() { return calendar; },
     createElement() { return {}; },
@@ -80,4 +80,11 @@ test("another month has no today marker and navigation still works", () => {
   assert.equal(page.link.href, "https://example.test/week-calendar/2024/12/index.html");
   page.form.handler({preventDefault() {}});
   assert.equal(page.window.location.href, "https://example.test/week-calendar/2022/06/index.html");
+});
+
+test("today and month selection work when the site is at the domain root", () => {
+  const page = openCalendar(2024, 12, "2024-12-23T23:30:00Z", "https://example.test/2024/12/index.html");
+  assert.equal(page.link.href, "https://example.test/2024/12/index.html");
+  page.form.handler({preventDefault() {}});
+  assert.equal(page.window.location.href, "https://example.test/2022/06/index.html");
 });

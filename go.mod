@@ -1,4 +1,4 @@
-module github.com/ArminsHA/week-calendar
+module github.com/ArminsHA/ArminsHA.github.io
 
 go 1.27.5
 
