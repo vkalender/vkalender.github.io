@@ -18,7 +18,9 @@
     td { height: 5rem; }
     .empty { background: #f8fafc; }
     .red { color: #b51d32; }
+    td.today { background: #e6eaf0; box-shadow: inset 0 0 0 2px #41618b; }
     .date { font-weight: 700; }
+    .today-label { display: block; color: #234f83; font-size: .75rem; font-weight: 700; margin-top: .25rem; }
     .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
     .navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.25rem 0; }
     .navigation a, .navigation span, select, button { padding: .5rem .7rem; border: 1px solid #c8d4e2; border-radius: .4rem; font: inherit; }
@@ -32,13 +34,13 @@
   </style>
 </head>
 <body>
-<main>
+<main data-year="{{.Year}}" data-month="{{.MonthNumber}}">
   <h1>{{.Title}}</h1>
   <p>Veckonummer enligt ISO 8601. Röda dagar och aftnar visas i rött. Aftnar är inte allmänna helgdagar i sig; ledighet beror på arbetsplats och avtal.</p>
   <nav class="navigation" aria-label="Navigera i kalendern">
     {{if .PreviousYear}}<a href="{{.PreviousYear}}">‹ Föregående år</a>{{else}}<span aria-disabled="true">‹ Föregående år</span>{{end}}
     {{if .PreviousMonth}}<a href="{{.PreviousMonth}}">‹ Föregående månad</a>{{else}}<span aria-disabled="true">‹ Föregående månad</span>{{end}}
-    <a href="{{.Root}}index.html">Denna månad</a>
+    <a id="today-link" href="{{.Root}}index.html">Idag</a>
     {{if .NextMonth}}<a href="{{.NextMonth}}">Nästa månad ›</a>{{else}}<span aria-disabled="true">Nästa månad ›</span>{{end}}
     {{if .NextYear}}<a href="{{.NextYear}}">Nästa år ›</a>{{else}}<span aria-disabled="true">Nästa år ›</span>{{end}}
   </nav>
@@ -55,7 +57,7 @@
       <tbody>
       {{range .Weeks}}<tr>
         <th scope="row" class="week">{{.Number}}</th>
-        {{range .Days}}{{if .InMonth}}<td{{if or .RedDay .Evening}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday">{{.Holiday}}{{if .Evening}} (afton){{end}}</span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
+        {{range .Days}}{{if .InMonth}}<td data-day="{{.Number}}"{{if or .RedDay .Evening}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday">{{.Holiday}}{{if .Evening}} (afton){{end}}</span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
       </tr>{{end}}
       </tbody>
     </table>
@@ -64,10 +66,45 @@
 </main>
 <script>
   const form = document.getElementById("jump");
+  const root = new URL(form.dataset.root, document.baseURI);
+  const calendar = document.querySelector("main");
+  const todayLink = document.getElementById("today-link");
+  const swedishDate = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Stockholm", year: "numeric", month: "2-digit", day: "2-digit"
+  });
+  let lastDate = "";
+
+  function updateToday() {
+    const parts = Object.fromEntries(swedishDate.formatToParts(new Date()).map(part => [part.type, part.value]));
+    const date = `${parts.year}-${parts.month}-${parts.day}`;
+    if (date === lastDate) return;
+    lastDate = date;
+
+    const previous = calendar.querySelector("td.today");
+    if (previous) {
+      previous.classList.remove("today");
+      previous.removeAttribute("aria-current");
+      previous.querySelector(".today-label").remove();
+    }
+
+    todayLink.href = new URL(`${parts.year}/${parts.month}/index.html`, root).href;
+    if (Number(calendar.dataset.year) !== Number(parts.year) || Number(calendar.dataset.month) !== Number(parts.month)) return;
+    const cell = calendar.querySelector(`td[data-day="${Number(parts.day)}"]`);
+    if (cell) {
+      cell.classList.add("today");
+      cell.setAttribute("aria-current", "date");
+      const label = document.createElement("span");
+      label.className = "today-label";
+      label.textContent = "Idag";
+      cell.appendChild(label);
+    }
+  }
+
+  updateToday();
+  setInterval(updateToday, 60_000);
   form.hidden = false;
   form.addEventListener("submit", (event) => {
     event.preventDefault();
-    const root = new URL(form.dataset.root, document.baseURI);
     const year = form.elements.year.value;
     const month = form.elements.month.value;
     window.location.href = new URL(`${year}/${month}/index.html`, root).href;
