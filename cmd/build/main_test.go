@@ -22,6 +22,7 @@ func TestBuild(t *testing.T) {
 			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton (afton)</span></td>`,
 			`<td data-day="31" class="red"><span class="date">31</span><span class="holiday">Nyårsafton (afton)</span></td>`,
 			`<td data-day="23"><span class="date">23</span></td>`,
+			`<p id="persian-summary" hidden>Persisk kal: <span id="persian-months" lang="fa" dir="rtl"></span></p>`,
 			`id="today-link" href="index.html">Idag</a>`,
 			`href="2023/12/index.html" aria-label="Föregående år" title="Föregående år">&lt;&lt;</a>`,
 			`href="2024/11/index.html" aria-label="Föregående månad" title="Föregående månad">&lt;</a>`,
@@ -57,6 +58,15 @@ func TestBuild(t *testing.T) {
 		for _, want := range tt.want {
 			if !strings.Contains(string(page), want) {
 				t.Errorf("%s does not contain %q", tt.path, want)
+			}
+		}
+		if tt.path == "index.html" {
+			html := string(page)
+			if strings.Contains(html, "Veckonummer enligt") || strings.Contains(html, "Helgdagar visas enligt") {
+				t.Error("removed descriptions are still present")
+			}
+			if strings.Index(html, `id="persian-summary"`) > strings.Index(html, `id="persian-toggle"`) {
+				t.Error("Persian calendar label should appear before its toggle")
 			}
 		}
 	}
