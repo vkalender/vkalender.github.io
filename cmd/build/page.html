@@ -69,6 +69,11 @@
     .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
     .nowruz { display: block; font-size: .8rem; margin-top: .35rem; }
     .clock-change { display: block; color: var(--text); font-size: .75rem; margin-top: .35rem; white-space: nowrap; }
+    .name-day { display: block; color: var(--text); font-size: .75rem; margin-top: .35rem; overflow-wrap: anywhere; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+    }
     .navigation { display: flex; align-items: center; position: relative; }
     select, button { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .4rem; font: inherit; }
     .navigation a, .navigation span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; box-sizing: border-box; border-radius: .4rem; }
@@ -92,6 +97,8 @@
       .week { width: 2rem; box-sizing: border-box; }
       td { height: 3.25rem; }
       .clock-change { font-size: .6rem; }
+      .name-day { font-size: .6rem; }
+      .name-day-name { display: block; }
       h1 { font-size: .9rem; }
       .calendar-header { padding: .25rem .4rem; gap: .2rem; }
       .navigation a, .navigation span { min-width: 2rem; font-size: .8rem; }
@@ -153,7 +160,7 @@
       <tbody>
       {{range .Weeks}}<tr>
         <th scope="row" class="week">{{.Number}}</th>
-        {{range .Days}}{{if .InMonth}}<td data-day="{{.Number}}"{{if or .RedDay .Evening}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday">{{.Holiday}}</span>{{end}}{{if .ClockChange}}<span class="clock-change" title="{{if gt .ClockChange 0}}Sommartid börjar, klockan ställs fram en timme{{else}}Sommartid slutar, klockan ställs tillbaka en timme{{end}}" aria-label="{{if gt .ClockChange 0}}Sommartid börjar, klockan ställs fram en timme{{else}}Sommartid slutar, klockan ställs tillbaka en timme{{end}}">🕒{{printf "%+dh" .ClockChange}}</span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
+        {{range .Days}}{{if .InMonth}}<td data-day="{{.Number}}"{{if or .RedDay .Evening}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday">{{.Holiday}}</span>{{end}}{{if .ClockChange}}<span class="clock-change" title="{{if gt .ClockChange 0}}Sommartid börjar, klockan ställs fram en timme{{else}}Sommartid slutar, klockan ställs tillbaka en timme{{end}}" aria-label="{{if gt .ClockChange 0}}Sommartid börjar, klockan ställs fram en timme{{else}}Sommartid slutar, klockan ställs tillbaka en timme{{end}}">🕒{{printf "%+dh" .ClockChange}}</span>{{end}}{{if .NameDay}}<span class="name-day" title="Namnsdag: {{.NameDay}}"><span class="visually-hidden">Namnsdag: </span><span aria-hidden="true">🌼 </span><span class="name-day-name">{{.NameDay}}</span></span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
       </tr>{{end}}
       </tbody>
     </table>

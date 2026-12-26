@@ -40,6 +40,14 @@ func TestBuild(t *testing.T) {
 			`data-season="midsummer"`,
 			`<td data-day="21" class="red"><span class="date">21</span><span class="holiday">Midsommarafton</span></td>`,
 		}},
+		{"2027/02/index.html", []string{
+			`<td data-day="17"><span class="date">17</span><span class="name-day" title="Namnsdag: Sandra">`,
+			`<span class="name-day-name">Sandra</span>`,
+		}},
+		{"2027/07/index.html", []string{
+			`<td data-day="1"><span class="date">1</span><span class="name-day" title="Namnsdag: Aron">`,
+			`<span class="name-day-name">Aron</span>`,
+		}},
 		{"2025/04/index.html", []string{
 			`data-season="easter"`,
 			`<td data-day="18" class="red"><span class="date">18</span><span class="holiday">Långfredagen</span></td>`,

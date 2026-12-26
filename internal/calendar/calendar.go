@@ -23,6 +23,7 @@ type Day struct {
 	Holiday     string
 	Evening     bool
 	ClockChange int
+	NameDay     string
 }
 
 type Week struct {
@@ -124,6 +125,12 @@ func NewMonth(year int, month time.Month) (Month, error) {
 				continue
 			}
 			day := Day{Number: date.Day(), InMonth: true, RedDay: date.Weekday() == time.Sunday, ClockChange: changes[date.Day()]}
+			switch {
+			case month == time.February && day.Number == 17:
+				day.NameDay = "Sandra"
+			case month == time.July && day.Number == 1:
+				day.NameDay = "Aron"
+			}
 			if _, _, holiday := holidays.IsHoliday(date); holiday != nil {
 				day.Holiday = holiday.Name
 				day.Evening = holiday.Type == cal.ObservanceOther

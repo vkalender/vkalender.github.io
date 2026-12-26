@@ -31,6 +31,9 @@ future time-zone rules may change. The equinox may occur on a different date
 from the first day of Farvardin. Swedish daylight-saving clock changes are
 marked 🕒 +1h or −1h using the time-zone database, including historical rules;
 future rules may change. Other Iranian holidays are not included.
+Selected Swedish name days are marked 🌼: [Sandra on 17 February](https://www.namn.nu/namn/sandra/)
+and [Aron on 1 July](https://www.namn.nu/namn/aron/). These dates follow the
+current calendar and are also shown for historical years.
 Holiday definitions follow current Swedish rules and may not
 reflect historical changes. The calendar has seasonal colours, including an
 Easter theme in months containing Easter holidays and snowfall in December.

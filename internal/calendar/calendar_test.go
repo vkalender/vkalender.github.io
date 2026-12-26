@@ -210,3 +210,38 @@ func TestSwedishDaylightSavingChanges(t *testing.T) {
 		}
 	}
 }
+
+func TestSelectedNameDays(t *testing.T) {
+	for _, tt := range []struct {
+		year  int
+		month time.Month
+		day   int
+		name  string
+		red   bool
+	}{
+		{2027, time.February, 17, "Sandra", false},
+		{2027, time.July, 1, "Aron", false},
+		{2030, time.February, 17, "Sandra", true},
+		{2029, time.July, 1, "Aron", true},
+		{2027, time.June, 0, "", false},
+	} {
+		m, err := NewMonth(tt.year, tt.month)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := 0
+		for _, week := range m.Weeks {
+			for _, day := range week.Days {
+				if day.NameDay != "" {
+					found++
+					if day.Number != tt.day || day.NameDay != tt.name || day.RedDay != tt.red {
+						t.Errorf("%d-%02d: unexpected name day: %+v", tt.year, tt.month, day)
+					}
+				}
+			}
+		}
+		if (found == 1) != (tt.name != "") || found > 1 {
+			t.Errorf("%d-%02d: got %d name days, expected %q", tt.year, tt.month, found, tt.name)
+		}
+	}
+}
