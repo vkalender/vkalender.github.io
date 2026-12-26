@@ -13,6 +13,7 @@ function openCalendar(year, month, days, storage = new Map(), intl = Intl) {
     const cell = {
       dataset: {day: String(day)},
       querySelector() { return {after(label) { cell.label = label; }}; },
+      appendChild(marker) { cell.marker = marker; },
     };
     return [day, cell];
   }));
@@ -32,7 +33,11 @@ function openCalendar(year, month, days, storage = new Map(), intl = Intl) {
     querySelector() { return calendar; },
     getElementById(id) { return elements[id]; },
     createElement() {
-      return {attributes: {}, setAttribute(key, value) { this.attributes[key] = value; }};
+      return {
+        attributes: {}, children: [],
+        setAttribute(key, value) { this.attributes[key] = value; },
+        appendChild(child) { this.children.push(child); },
+      };
     },
   };
   const window = {localStorage: {
@@ -49,11 +54,16 @@ test("Persian dates cross Nowruz and leap years correctly", () => {
   assert.equal(calendar2024.cells.get(20).label.title, "۱ فروردین ۱۴۰۳");
   assert.equal(calendar2024.cells.get(20).label.textContent, "۱");
   assert.equal(calendar2024.cells.get(20).label.attributes["aria-label"], "۱ فروردین ۱۴۰۳");
+  assert.equal(calendar2024.cells.get(20).marker.textContent, "🌱");
+  assert.equal(calendar2024.cells.get(20).marker.children[0].textContent, " Nowruz");
+  assert.equal(calendar2024.cells.get(19).marker, undefined);
   assert.equal(calendar2024.months.textContent, "اسفند ۱۴۰۲ – فروردین ۱۴۰۳");
 
   const calendar2025 = openCalendar(2025, 3, [20, 21]);
   assert.equal(calendar2025.cells.get(20).label.title, "۳۰ اسفند ۱۴۰۳");
   assert.equal(calendar2025.cells.get(21).label.title, "۱ فروردین ۱۴۰۴");
+  assert.equal(calendar2025.cells.get(21).marker.textContent, "🌱");
+  assert.equal(calendar2025.cells.get(20).marker, undefined);
 });
 
 test("the Persian date preference persists across months", () => {
@@ -64,6 +74,7 @@ test("the Persian date preference persists across months", () => {
   first.toggle.checked = false;
   first.toggle.change();
   assert.equal(first.cells.get(20).label.hidden, true);
+  assert.equal(first.cells.get(20).marker.textContent, "🌱");
   assert.equal(first.toggle.checked, false);
 
   const next = openCalendar(2024, 4, [19, 20], storage);

@@ -44,6 +44,13 @@ func TestBuild(t *testing.T) {
 			`data-season="easter"`,
 			`<td data-day="18" class="red"><span class="date">18</span><span class="holiday">Långfredagen</span></td>`,
 		}},
+		{"2027/03/index.html", []string{
+			"Nowruz: vårdagjämningen inträffar cirka 20 mars kl",
+			"(svensk tid)",
+		}},
+		{"1900/03/index.html", []string{
+			"tiden för vårdagjämningen visas för åren 1951–2050",
+		}},
 		{"2023/12/index.html", []string{
 			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton</span></td>`,
 		}},

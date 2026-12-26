@@ -6,6 +6,9 @@ import (
 
 	"github.com/rickar/cal/v2"
 	"github.com/rickar/cal/v2/se"
+	"github.com/soniakeys/meeus/v3/deltat"
+	"github.com/soniakeys/meeus/v3/julian"
+	"github.com/soniakeys/meeus/v3/solstice"
 )
 
 var monthNames = [...]string{
@@ -27,10 +30,11 @@ type Week struct {
 }
 
 type Month struct {
-	Name   string
-	Title  string
-	Season string
-	Weeks  []Week
+	Name    string
+	Title   string
+	Season  string
+	Equinox string
+	Weeks   []Week
 }
 
 func season(month time.Month) string {
@@ -63,6 +67,20 @@ func NewMonth(year int, month time.Month) (Month, error) {
 	holidays := cal.Calendar{Holidays: se.Holidays}
 	name := monthNames[month-1]
 	result := Month{Name: name, Title: fmt.Sprintf("%s %d", name, year), Season: season(month)}
+	if month == time.March && year >= 1951 && year <= 2050 {
+		location, err := time.LoadLocation("Europe/Stockholm")
+		if err != nil {
+			return Month{}, fmt.Errorf("load Swedish time zone: %w", err)
+		}
+		jde := solstice.March(year)
+		delta := deltat.PolyAfter2000(float64(year) + 0.21)
+		if year <= 2010 {
+			delta = deltat.Interp10A(jde)
+		}
+		// The equinox is in terrestrial time; subtract ΔT to estimate universal time.
+		equinox := julian.JDToTime(jde - delta.Day()).In(location).Round(time.Minute)
+		result.Equinox = fmt.Sprintf("%d mars kl %s", equinox.Day(), equinox.Format("15:04"))
+	}
 
 	for weekStart := start; weekStart.Before(first.AddDate(0, 1, 0)); weekStart = weekStart.AddDate(0, 0, 7) {
 		_, number := weekStart.ISOWeek()

@@ -1,6 +1,7 @@
 package calendar
 
 import (
+	"fmt"
 	"testing"
 	"time"
 )
@@ -115,6 +116,48 @@ func TestSeasonFollowsViewedMonthAndEaster(t *testing.T) {
 		}
 		if m.Season != tt.season {
 			t.Errorf("%d-%02d season = %q, want %q", tt.year, tt.month, m.Season, tt.season)
+		}
+	}
+}
+
+func TestMarchEquinoxInSwedishTime(t *testing.T) {
+	// Reference: https://www.astropixels.com/ephemeris/soleq2001.html (UTC).
+	for _, tt := range []struct {
+		year int
+		want time.Time
+	}{
+		{2011, time.Date(2011, time.March, 21, 0, 21, 0, 0, time.UTC)},
+		{2024, time.Date(2024, time.March, 20, 4, 7, 0, 0, time.UTC)},
+		{2027, time.Date(2027, time.March, 20, 21, 25, 0, 0, time.UTC)},
+		{2044, time.Date(2044, time.March, 20, 0, 20, 0, 0, time.UTC)},
+	} {
+		m, err := NewMonth(tt.year, time.March)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var day int
+		var clock string
+		if _, err := fmt.Sscanf(m.Equinox, "%d mars kl %s", &day, &clock); err != nil {
+			t.Fatalf("invalid equinox %q: %v", m.Equinox, err)
+		}
+		got, err := time.Parse("2006-01-02 15:04", fmt.Sprintf("%d-03-%02d %s", tt.year, day, clock))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if diff := got.Sub(tt.want); diff < -2*time.Minute || diff > 2*time.Minute {
+			t.Errorf("%d: equinox %q differs from reference %s", tt.year, m.Equinox, tt.want)
+		}
+	}
+	for _, date := range []struct {
+		year  int
+		month time.Month
+	}{{1950, time.March}, {2051, time.March}, {2027, time.April}} {
+		m, err := NewMonth(date.year, date.month)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.Equinox != "" {
+			t.Errorf("%d-%02d unexpectedly has equinox %q", date.year, date.month, m.Equinox)
 		}
 	}
 }

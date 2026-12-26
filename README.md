@@ -23,8 +23,13 @@ current month in Sweden. Use the navigation links or selectors to browse
 1900–2100. With JavaScript enabled, today's date is highlighted using Sweden's
 time zone, **Idag** returns to the current month, Persian dates can be shown
 or hidden, and the light/dark setting is remembered in the browser. Persian dates
-use the browser's calendar conversion; Iranian holidays
-are not included. Holiday definitions follow current Swedish rules and may not
+use the browser's calendar conversion. The first day of Farvardin is marked
+with 🌱 for Nowruz, even when Persian dates are hidden. March pages show the
+estimated spring equinox in Swedish time for 1951–2050, calculated using
+Meeus's astronomical algorithm and an estimate of ΔT; predicted times and
+future time-zone rules may change. The equinox may occur on a different date
+from the first day of Farvardin. Other Iranian holidays are not included.
+Holiday definitions follow current Swedish rules and may not
 reflect historical changes. The calendar has seasonal colours, including an
 Easter theme in months containing Easter holidays and snowfall in December.
 Reduced-motion settings disable the animation. On narrow screens, holiday names

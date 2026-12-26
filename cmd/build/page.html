@@ -67,6 +67,7 @@
     .persian-date[hidden] { display: none; }
     .today-label { display: block; color: var(--link); font-size: .75rem; font-weight: 700; margin-top: .25rem; }
     .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
+    .nowruz { display: block; font-size: .8rem; margin-top: .35rem; }
     .navigation { display: flex; align-items: center; position: relative; }
     select, button { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .4rem; font: inherit; }
     .navigation a, .navigation span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; box-sizing: border-box; border-radius: .4rem; }
@@ -93,6 +94,10 @@
       .calendar-header { padding: .25rem .4rem; gap: .2rem; }
       .navigation a, .navigation span { min-width: 2rem; font-size: .8rem; }
       .holiday, .today-label {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+      }
+      .nowruz-name {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
         overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
       }
@@ -151,6 +156,7 @@
       </tbody>
     </table>
   </div>
+  {{if eq .MonthNumber 3}}<p>🌱 Nowruz: {{if .Equinox}}vårdagjämningen inträffar cirka {{.Equinox}} (svensk tid).{{else}}tiden för vårdagjämningen visas för åren 1951–2050.{{end}}</p>{{end}}
 </main>
 <script>
   const form = document.getElementById("jump");
@@ -259,6 +265,9 @@
   } else {
     const persianDates = [];
     const monthNames = [];
+    const numericPersian = new Intl.DateTimeFormat("en-US-u-ca-persian", {
+      timeZone: "UTC", month: "numeric", day: "numeric"
+    });
     for (const cell of persianCalendar.querySelectorAll("td[data-day]")) {
       const date = new Date(Date.UTC(
         Number(persianCalendar.dataset.year), Number(persianCalendar.dataset.month) - 1, Number(cell.dataset.day), 12
@@ -275,6 +284,17 @@
       label.setAttribute("aria-label", label.title);
       cell.querySelector(".date").after(label);
       persianDates.push(label);
+      const numericParts = Object.fromEntries(numericPersian.formatToParts(date).map(part => [part.type, part.value]));
+      if (Number(numericParts.month) === 1 && Number(numericParts.day) === 1) {
+        const marker = document.createElement("span");
+        marker.className = "nowruz";
+        marker.textContent = "🌱";
+        const name = document.createElement("span");
+        name.className = "nowruz-name";
+        name.textContent = " Nowruz";
+        marker.appendChild(name);
+        cell.appendChild(marker);
+      }
     }
     persianMonths.textContent = monthNames.join(" – ");
 
