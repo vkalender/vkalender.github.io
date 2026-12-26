@@ -47,6 +47,15 @@ func TestBuild(t *testing.T) {
 		{"2027/03/index.html", []string{
 			"Nowruz: vårdagjämningen inträffar cirka 20 mars kl",
 			"(svensk tid)",
+			"20 mars kl 23:54 (iransk tid)",
+			`<span class="clock-change" title="Sommartid börjar, klockan ställs fram en timme"`,
+			">🕒&#43;1h</span>",
+			"28 mars: sommartid börjar",
+		}},
+		{"2027/10/index.html", []string{
+			`<span class="clock-change" title="Sommartid slutar, klockan ställs tillbaka en timme"`,
+			">🕒-1h</span>",
+			"31 oktober: sommartid slutar",
 		}},
 		{"1900/03/index.html", []string{
 			"tiden för vårdagjämningen visas för åren 1951–2050",

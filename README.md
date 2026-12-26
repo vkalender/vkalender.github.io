@@ -25,10 +25,12 @@ time zone, **Idag** returns to the current month, Persian dates can be shown
 or hidden, and the light/dark setting is remembered in the browser. Persian dates
 use the browser's calendar conversion. The first day of Farvardin is marked
 with 🌱 for Nowruz, even when Persian dates are hidden. March pages show the
-estimated spring equinox in Swedish time for 1951–2050, calculated using
+estimated spring equinox in Swedish and Iranian time for 1951–2050, calculated using
 Meeus's astronomical algorithm and an estimate of ΔT; predicted times and
 future time-zone rules may change. The equinox may occur on a different date
-from the first day of Farvardin. Other Iranian holidays are not included.
+from the first day of Farvardin. Swedish daylight-saving clock changes are
+marked 🕒 +1h or −1h using the time-zone database, including historical rules;
+future rules may change. Other Iranian holidays are not included.
 Holiday definitions follow current Swedish rules and may not
 reflect historical changes. The calendar has seasonal colours, including an
 Easter theme in months containing Easter holidays and snowfall in December.

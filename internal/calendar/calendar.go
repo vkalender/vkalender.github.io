@@ -17,11 +17,12 @@ var monthNames = [...]string{
 }
 
 type Day struct {
-	Number  int
-	InMonth bool
-	RedDay  bool
-	Holiday string
-	Evening bool
+	Number      int
+	InMonth     bool
+	RedDay      bool
+	Holiday     string
+	Evening     bool
+	ClockChange int
 }
 
 type Week struct {
@@ -30,11 +31,12 @@ type Week struct {
 }
 
 type Month struct {
-	Name    string
-	Title   string
-	Season  string
-	Equinox string
-	Weeks   []Week
+	Name        string
+	Title       string
+	Season      string
+	Equinox     string
+	EquinoxIran string
+	Weeks       []Week
 }
 
 func season(month time.Month) string {
@@ -56,6 +58,29 @@ func season(month time.Month) string {
 	}
 }
 
+func clockChanges(year int, month time.Month, location *time.Location) map[int]int {
+	first := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
+	end := first.AddDate(0, 1, 0).Add(48 * time.Hour)
+	changes := make(map[int]int)
+	for instant := first.Add(-48 * time.Hour).In(location); ; {
+		_, transition := instant.ZoneBounds()
+		if transition.IsZero() || !transition.Before(end) {
+			break
+		}
+		before := transition.Add(-time.Nanosecond)
+		after := transition.In(location)
+		_, beforeOffset := before.Zone()
+		_, afterOffset := after.Zone()
+		difference := afterOffset - beforeOffset
+		if after.Year() == year && after.Month() == month && before.IsDST() != after.IsDST() &&
+			(difference == 3600 || difference == -3600) {
+			changes[after.Day()] = difference / 3600
+		}
+		instant = after
+	}
+	return changes
+}
+
 // NewMonth builds Monday-to-Sunday weeks for a Swedish calendar month.
 func NewMonth(year int, month time.Month) (Month, error) {
 	if year < 1 || year > 9999 || month < time.January || month > time.December {
@@ -67,10 +92,15 @@ func NewMonth(year int, month time.Month) (Month, error) {
 	holidays := cal.Calendar{Holidays: se.Holidays}
 	name := monthNames[month-1]
 	result := Month{Name: name, Title: fmt.Sprintf("%s %d", name, year), Season: season(month)}
+	location, err := time.LoadLocation("Europe/Stockholm")
+	if err != nil {
+		return Month{}, fmt.Errorf("load Swedish time zone: %w", err)
+	}
+	changes := clockChanges(year, month, location)
 	if month == time.March && year >= 1951 && year <= 2050 {
-		location, err := time.LoadLocation("Europe/Stockholm")
+		iran, err := time.LoadLocation("Asia/Tehran")
 		if err != nil {
-			return Month{}, fmt.Errorf("load Swedish time zone: %w", err)
+			return Month{}, fmt.Errorf("load Iranian time zone: %w", err)
 		}
 		jde := solstice.March(year)
 		delta := deltat.PolyAfter2000(float64(year) + 0.21)
@@ -78,8 +108,11 @@ func NewMonth(year int, month time.Month) (Month, error) {
 			delta = deltat.Interp10A(jde)
 		}
 		// The equinox is in terrestrial time; subtract ΔT to estimate universal time.
-		equinox := julian.JDToTime(jde - delta.Day()).In(location).Round(time.Minute)
-		result.Equinox = fmt.Sprintf("%d mars kl %s", equinox.Day(), equinox.Format("15:04"))
+		equinox := julian.JDToTime(jde - delta.Day()).Round(time.Minute)
+		swedishTime := equinox.In(location)
+		iranianTime := equinox.In(iran)
+		result.Equinox = fmt.Sprintf("%d mars kl %s", swedishTime.Day(), swedishTime.Format("15:04"))
+		result.EquinoxIran = fmt.Sprintf("%d mars kl %s", iranianTime.Day(), iranianTime.Format("15:04"))
 	}
 
 	for weekStart := start; weekStart.Before(first.AddDate(0, 1, 0)); weekStart = weekStart.AddDate(0, 0, 7) {
@@ -90,7 +123,7 @@ func NewMonth(year int, month time.Month) (Month, error) {
 			if date.Month() != month {
 				continue
 			}
-			day := Day{Number: date.Day(), InMonth: true, RedDay: date.Weekday() == time.Sunday}
+			day := Day{Number: date.Day(), InMonth: true, RedDay: date.Weekday() == time.Sunday, ClockChange: changes[date.Day()]}
 			if _, _, holiday := holidays.IsHoliday(date); holiday != nil {
 				day.Holiday = holiday.Name
 				day.Evening = holiday.Type == cal.ObservanceOther

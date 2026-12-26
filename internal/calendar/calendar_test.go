@@ -135,6 +135,7 @@ func TestMarchEquinoxInSwedishTime(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
+
 		var day int
 		var clock string
 		if _, err := fmt.Sscanf(m.Equinox, "%d mars kl %s", &day, &clock); err != nil {
@@ -158,6 +159,54 @@ func TestMarchEquinoxInSwedishTime(t *testing.T) {
 		}
 		if m.Equinox != "" {
 			t.Errorf("%d-%02d unexpectedly has equinox %q", date.year, date.month, m.Equinox)
+		}
+	}
+}
+
+func TestEquinoxInIranianTime(t *testing.T) {
+	m, err := NewMonth(2023, time.March)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The equinox falls on different civil dates in Sweden and Iran in 2023.
+	if m.Equinox != "20 mars kl 22:24" || m.EquinoxIran != "21 mars kl 00:54" {
+		t.Errorf("unexpected equinox times: Sweden %q, Iran %q", m.Equinox, m.EquinoxIran)
+	}
+}
+
+func TestSwedishDaylightSavingChanges(t *testing.T) {
+	for _, tt := range []struct {
+		year   int
+		month  time.Month
+		day    int
+		change int
+	}{
+		{2027, time.March, 28, 1},
+		{2027, time.October, 31, -1},
+		{1980, time.April, 6, 1},
+		{1980, time.September, 28, -1},
+		{1916, time.May, 15, 1},
+		{1916, time.October, 1, -1},
+		{1979, time.March, 0, 0},
+		{2027, time.April, 0, 0},
+	} {
+		m, err := NewMonth(tt.year, tt.month)
+		if err != nil {
+			t.Fatal(err)
+		}
+		found := 0
+		for _, week := range m.Weeks {
+			for _, day := range week.Days {
+				if day.ClockChange != 0 {
+					found++
+					if day.Number != tt.day || day.ClockChange != tt.change {
+						t.Errorf("%d-%02d: unexpected change on day %d: %+d", tt.year, tt.month, day.Number, day.ClockChange)
+					}
+				}
+			}
+		}
+		if (found == 1) != (tt.change != 0) || found > 1 {
+			t.Errorf("%d-%02d: got %d clock changes, expected change %+d", tt.year, tt.month, found, tt.change)
 		}
 	}
 }
