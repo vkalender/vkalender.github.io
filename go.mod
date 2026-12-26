@@ -1,4 +1,4 @@
-module github.com/ArminsHA/ArminsHA.github.io
+module github.com/vkalender/vkalender.github.io
 
 go 1.27.5
 

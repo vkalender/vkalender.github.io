@@ -5,7 +5,7 @@ Sundays, public holidays and eves are displayed in red. Eves are not public
 holidays by themselves, and whether someone
 has the day off depends on their workplace and agreement.
 
-Website: https://arminsha.github.io/
+Website: https://vkalender.github.io/
 
 ## Run locally
 
@@ -41,9 +41,9 @@ output directory.
 ## Analytics
 
 Pages include Cloudflare Web Analytics. Visit the Cloudflare dashboard's Web
-Analytics section to view page views and visits. Visitors' browsers send
-analytics data to Cloudflare; blocking the script prevents those visits from
-being counted.
+Analytics section to view page views and visits. The configured hostname must
+match the site's hostname. Visitors' browsers send analytics data to Cloudflare;
+blocking the script prevents those visits from being counted.
 
 ## Publish on GitHub Pages
 
