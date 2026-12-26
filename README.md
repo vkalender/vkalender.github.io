@@ -1,8 +1,9 @@
 # Veckokalender
 
 A Swedish month calendar with ISO week numbers, public holidays and eves.
-Sundays and public holidays are red days; the eves are marked separately.
-An eve that falls on a Sunday is also a red day.
+Sundays, public holidays and eves are displayed in red, with eves labelled
+separately. Eves are not public holidays by themselves, and whether someone
+has the day off depends on their workplace and agreement.
 
 ## Run locally
 

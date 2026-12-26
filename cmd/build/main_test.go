@@ -18,8 +18,17 @@ func TestBuild(t *testing.T) {
 	}{
 		{"index.html", []string{
 			"december 2024", ">48</th>", ">1</th>", "Juldagen", "Julafton (afton)", "Nyårsafton (afton)",
+			`<td class="red"><span class="date">24</span><span class="holiday">Julafton (afton)</span></td>`,
+			`<td class="red"><span class="date">31</span><span class="holiday">Nyårsafton (afton)</span></td>`,
+			`<td><span class="date">23</span></td>`,
 			`href="2024/11/index.html"`, `href="2025/01/index.html"`,
 			`<option value="2024" selected>`, `<option value="12" selected>`,
+		}},
+		{"2024/06/index.html", []string{
+			`<td class="red"><span class="date">21</span><span class="holiday">Midsommarafton (afton)</span></td>`,
+		}},
+		{"2023/12/index.html", []string{
+			`<td class="red"><span class="date">24</span><span class="holiday">Julafton (afton)</span></td>`,
 		}},
 		{"2025/01/index.html", []string{
 			"januari 2025", `href="../../2024/12/index.html"`, `href="../../2026/01/index.html"`,
