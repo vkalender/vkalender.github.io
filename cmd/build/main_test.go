@@ -23,7 +23,11 @@ func TestBuild(t *testing.T) {
 			`<td data-day="31" class="red"><span class="date">31</span><span class="holiday">Nyårsafton (afton)</span></td>`,
 			`<td data-day="23"><span class="date">23</span></td>`,
 			`id="today-link" href="index.html">Idag</a>`,
-			`href="2024/11/index.html"`, `href="2025/01/index.html"`,
+			`href="2023/12/index.html" aria-label="Föregående år" title="Föregående år">&lt;&lt;</a>`,
+			`href="2024/11/index.html" aria-label="Föregående månad" title="Föregående månad">&lt;</a>`,
+			`href="2025/01/index.html" aria-label="Nästa månad" title="Nästa månad">&gt;</a>`,
+			`href="2025/12/index.html" aria-label="Nästa år" title="Nästa år">&gt;&gt;</a>`,
+			"</nav>\n  <div class=\"calendar\">",
 			`<option value="2024" selected>`, `<option value="12" selected>`,
 		}},
 		{"2024/06/index.html", []string{
@@ -36,8 +40,14 @@ func TestBuild(t *testing.T) {
 			"januari 2025", `href="../../2024/12/index.html"`, `href="../../2026/01/index.html"`,
 			`href="../../index.html"`, `data-root="../../"`,
 		}},
-		{"1900/01/index.html", []string{`<span aria-disabled="true">‹ Föregående år</span>`, `<span aria-disabled="true">‹ Föregående månad</span>`}},
-		{"2100/12/index.html", []string{`<span aria-disabled="true">Nästa månad ›</span>`, `<span aria-disabled="true">Nästa år ›</span>`}},
+		{"1900/01/index.html", []string{
+			`<span role="link" aria-disabled="true" aria-label="Föregående år" title="Föregående år">&lt;&lt;</span>`,
+			`<span role="link" aria-disabled="true" aria-label="Föregående månad" title="Föregående månad">&lt;</span>`,
+		}},
+		{"2100/12/index.html", []string{
+			`<span role="link" aria-disabled="true" aria-label="Nästa månad" title="Nästa månad">&gt;</span>`,
+			`<span role="link" aria-disabled="true" aria-label="Nästa år" title="Nästa år">&gt;&gt;</span>`,
+		}},
 	}
 	for _, tt := range tests {
 		page, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(tt.path)))

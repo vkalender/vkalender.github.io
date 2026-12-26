@@ -24,8 +24,9 @@
     .persian-date[hidden] { display: none; }
     .today-label { display: block; color: #234f83; font-size: .75rem; font-weight: 700; margin-top: .25rem; }
     .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
-    .navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.25rem 0; }
+    .navigation { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.25rem 0; }
     .navigation a, .navigation span, select, button { padding: .5rem .7rem; border: 1px solid #c8d4e2; border-radius: .4rem; font: inherit; }
+    .navigation a, .navigation span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; box-sizing: border-box; }
     .navigation a { color: #234f83; background: white; text-decoration: none; }
     .navigation a:hover { background: #edf2f8; }
     .navigation span { color: #68778a; }
@@ -53,13 +54,6 @@
 <main data-year="{{.Year}}" data-month="{{.MonthNumber}}">
   <h1>{{.Title}}</h1>
   <p>Veckonummer enligt ISO 8601. Röda dagar och aftnar visas i rött. Aftnar är inte allmänna helgdagar i sig; ledighet beror på arbetsplats och avtal.</p>
-  <nav class="navigation" aria-label="Navigera i kalendern">
-    {{if .PreviousYear}}<a href="{{.PreviousYear}}">‹ Föregående år</a>{{else}}<span aria-disabled="true">‹ Föregående år</span>{{end}}
-    {{if .PreviousMonth}}<a href="{{.PreviousMonth}}">‹ Föregående månad</a>{{else}}<span aria-disabled="true">‹ Föregående månad</span>{{end}}
-    <a id="today-link" href="{{.Root}}index.html">Idag</a>
-    {{if .NextMonth}}<a href="{{.NextMonth}}">Nästa månad ›</a>{{else}}<span aria-disabled="true">Nästa månad ›</span>{{end}}
-    {{if .NextYear}}<a href="{{.NextYear}}">Nästa år ›</a>{{else}}<span aria-disabled="true">Nästa år ›</span>{{end}}
-  </nav>
   <form class="jump" id="jump" data-root="{{.Root}}" hidden>
     <label for="month">Månad</label>
     <select id="month" name="month">{{range .Months}}<option value="{{printf "%02d" .Number}}"{{if eq .Number $.MonthNumber}} selected{{end}}>{{.Name}}</option>{{end}}</select>
@@ -71,6 +65,13 @@
     <button id="persian-toggle" type="button" aria-pressed="true" hidden>Dölj persiska datum</button>
     <p id="persian-summary" hidden>Persisk kalender: <span id="persian-months" lang="fa" dir="rtl"></span></p>
   </div>
+  <nav class="navigation" aria-label="Navigera i kalendern">
+    {{if .PreviousYear}}<a href="{{.PreviousYear}}" aria-label="Föregående år" title="Föregående år">&lt;&lt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Föregående år" title="Föregående år">&lt;&lt;</span>{{end}}
+    {{if .PreviousMonth}}<a href="{{.PreviousMonth}}" aria-label="Föregående månad" title="Föregående månad">&lt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Föregående månad" title="Föregående månad">&lt;</span>{{end}}
+    <a id="today-link" href="{{.Root}}index.html">Idag</a>
+    {{if .NextMonth}}<a href="{{.NextMonth}}" aria-label="Nästa månad" title="Nästa månad">&gt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Nästa månad" title="Nästa månad">&gt;</span>{{end}}
+    {{if .NextYear}}<a href="{{.NextYear}}" aria-label="Nästa år" title="Nästa år">&gt;&gt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Nästa år" title="Nästa år">&gt;&gt;</span>{{end}}
+  </nav>
   <div class="calendar">
     <table aria-label="Kalender för {{.Title}}">
       <thead><tr><th scope="col" class="week">Vecka</th><th scope="col">Mån</th><th scope="col">Tis</th><th scope="col">Ons</th><th scope="col">Tor</th><th scope="col">Fre</th><th scope="col">Lör</th><th scope="col">Sön</th></tr></thead>
