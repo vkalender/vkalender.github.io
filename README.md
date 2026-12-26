@@ -12,16 +12,19 @@ interaction tests, then run:
 
 ```sh
 go test ./...
-node --test cmd/build/today.test.js
+node --test cmd/build/*.test.js
 go run ./cmd/build
 ```
 
 Open `public/index.html` in a browser. By default, the home page shows the
 current month in Sweden. Use the navigation links or selectors to browse
 1900–2100. With JavaScript enabled, today's date is highlighted using Sweden's
-time zone, and **Idag** returns to the current month. Holiday definitions follow
-current Swedish rules and may not reflect historical changes. To choose another
-month for the home page:
+time zone, **Idag** returns to the current month, and Persian dates can be shown
+or hidden. Persian dates use the browser's calendar conversion; Iranian holidays
+are not included. Holiday definitions follow current Swedish rules and may not
+reflect historical changes. On narrow screens, holiday names remain available
+to screen readers but are hidden visually. To choose another month for the home
+page:
 
 ```sh
 go run ./cmd/build -month 2024-12
