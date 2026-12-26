@@ -1,8 +1,10 @@
 package main
 
 import (
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"testing"
 )
@@ -58,6 +60,7 @@ func TestBuild(t *testing.T) {
 			`<span role="link" aria-disabled="true" aria-label="Nästa år" title="Nästa år">&gt;&gt;</span>`,
 		}},
 	}
+	beacon := regexp.MustCompile(`<script type='module' src='https://static\.cloudflareinsights\.com/beacon\.min\.js' data-cf-beacon='([^']+)'></script>`)
 	for _, tt := range tests {
 		page, err := os.ReadFile(filepath.Join(dir, filepath.FromSlash(tt.path)))
 		if err != nil {
@@ -67,8 +70,19 @@ func TestBuild(t *testing.T) {
 			if !strings.Contains(string(page), want) {
 				t.Errorf("%s does not contain %q", tt.path, want)
 			}
-			if strings.Contains(string(page), `class="birthday"`) || strings.Contains(string(page), "🎂") {
-				t.Errorf("%s still contains birthday markers", tt.path)
+		}
+		if strings.Contains(string(page), `class="birthday"`) || strings.Contains(string(page), "🎂") {
+			t.Errorf("%s still contains birthday markers", tt.path)
+		}
+		matches := beacon.FindAllSubmatch(page, -1)
+		if len(matches) != 1 {
+			t.Errorf("%s has %d analytics scripts, want 1", tt.path, len(matches))
+		} else {
+			var settings struct {
+				Token string `json:"token"`
+			}
+			if err := json.Unmarshal(matches[0][1], &settings); err != nil || settings.Token == "" {
+				t.Errorf("%s has invalid analytics settings", tt.path)
 			}
 		}
 		if tt.path == "index.html" {

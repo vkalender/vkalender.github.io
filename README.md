@@ -36,6 +36,13 @@ go run ./cmd/build -month 2024-12
 The generated site is intentionally not committed. Use `-out` to choose another
 output directory.
 
+## Analytics
+
+Pages include Cloudflare Web Analytics. Visit the Cloudflare dashboard's Web
+Analytics section to view page views and visits. Visitors' browsers send
+analytics data to Cloudflare; blocking the script prevents those visits from
+being counted.
+
 ## Publish on GitHub Pages
 
 In the repository's **Settings → Pages**, select **GitHub Actions** as the
