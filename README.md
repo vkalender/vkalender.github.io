@@ -1,0 +1,34 @@
+# Veckokalender
+
+A Swedish month calendar with ISO week numbers, public holidays and eves.
+Sundays and public holidays are red days; the eves are marked separately.
+An eve that falls on a Sunday is also a red day.
+
+## Run locally
+
+Install the Go version specified in `go.mod`, then run:
+
+```sh
+go test ./...
+go run ./cmd/build
+```
+
+Open `public/index.html` in a browser. By default, the home page shows the
+current month in Sweden. Use the navigation links or selectors to browse
+1900–2100. Holiday definitions follow current Swedish rules and may not reflect
+historical changes. To choose another month for the home page:
+
+```sh
+go run ./cmd/build -month 2024-12
+```
+
+The generated site is intentionally not committed. Use `-out` to choose another
+output directory.
+
+## Publish on GitHub Pages
+
+In the repository's **Settings → Pages**, select **GitHub Actions** as the
+build and deployment source. If your local branch is still named `master`,
+rename it with `git branch -M main` before pushing the project to `main`. The
+workflow runs the tests, builds the site and publishes it; it also rebuilds
+daily so the home page's displayed month changes automatically.

@@ -1,0 +1,66 @@
+package calendar
+
+import (
+	"fmt"
+	"time"
+
+	"github.com/rickar/cal/v2"
+	"github.com/rickar/cal/v2/se"
+)
+
+var monthNames = [...]string{
+	"januari", "februari", "mars", "april", "maj", "juni",
+	"juli", "augusti", "september", "oktober", "november", "december",
+}
+
+type Day struct {
+	Number  int
+	InMonth bool
+	RedDay  bool
+	Holiday string
+	Evening bool
+}
+
+type Week struct {
+	Number int
+	Days   [7]Day
+}
+
+type Month struct {
+	Name  string
+	Title string
+	Weeks []Week
+}
+
+// NewMonth builds Monday-to-Sunday weeks for a Swedish calendar month.
+func NewMonth(year int, month time.Month) (Month, error) {
+	if year < 1 || year > 9999 || month < time.January || month > time.December {
+		return Month{}, fmt.Errorf("invalid year or month: %d-%d", year, month)
+	}
+
+	first := time.Date(year, month, 1, 0, 0, 0, 0, time.UTC)
+	start := first.AddDate(0, 0, -(int(first.Weekday())+6)%7)
+	holidays := cal.Calendar{Holidays: se.Holidays}
+	name := monthNames[month-1]
+	result := Month{Name: name, Title: fmt.Sprintf("%s %d", name, year)}
+
+	for weekStart := start; weekStart.Before(first.AddDate(0, 1, 0)); weekStart = weekStart.AddDate(0, 0, 7) {
+		_, number := weekStart.ISOWeek()
+		week := Week{Number: number}
+		for i := range week.Days {
+			date := weekStart.AddDate(0, 0, i)
+			if date.Month() != month {
+				continue
+			}
+			day := Day{Number: date.Day(), InMonth: true, RedDay: date.Weekday() == time.Sunday}
+			if _, _, holiday := holidays.IsHoliday(date); holiday != nil {
+				day.Holiday = holiday.Name
+				day.Evening = holiday.Type == cal.ObservanceOther
+				day.RedDay = day.RedDay || holiday.Type == cal.ObservancePublic
+			}
+			week.Days[i] = day
+		}
+		result.Weeks = append(result.Weeks, week)
+	}
+	return result, nil
+}

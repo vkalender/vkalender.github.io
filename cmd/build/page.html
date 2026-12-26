@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{.Title}} – Veckokalender</title>
+  <style>
+    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17243b; background: #f3f6fa; }
+    body { margin: 0; padding: 2rem 1rem; }
+    main { max-width: 70rem; margin: auto; }
+    h1 { text-transform: capitalize; margin-bottom: .3rem; }
+    p { color: #44546b; }
+    .calendar { overflow-x: auto; background: white; border-radius: .75rem; box-shadow: 0 2px 12px #17243b14; }
+    table { border-collapse: collapse; width: 100%; min-width: 40rem; table-layout: fixed; }
+    th, td { padding: .65rem; border: 1px solid #e1e7ef; vertical-align: top; text-align: left; }
+    thead th { background: #edf2f8; font-size: .85rem; }
+    .week { width: 2.5rem; color: #41618b; font-weight: 700; }
+    td { height: 5rem; }
+    .empty { background: #f8fafc; }
+    .red { color: #b51d32; }
+    .date { font-weight: 700; }
+    .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
+    .eve { color: #805100; }
+    .navigation { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin: 1.25rem 0; }
+    .navigation a, .navigation span, select, button { padding: .5rem .7rem; border: 1px solid #c8d4e2; border-radius: .4rem; font: inherit; }
+    .navigation a { color: #234f83; background: white; text-decoration: none; }
+    .navigation a:hover { background: #edf2f8; }
+    .navigation span { color: #68778a; }
+    .jump { margin: 1rem 0; }
+    .jump label { margin-right: .25rem; }
+    .jump select { margin-right: .6rem; }
+    .jump button { color: white; background: #234f83; cursor: pointer; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>{{.Title}}</h1>
+  <p>Veckonummer enligt ISO 8601. Röda dagar visas i rött, aftnar i guld.</p>
+  <nav class="navigation" aria-label="Navigera i kalendern">
+    {{if .PreviousYear}}<a href="{{.PreviousYear}}">‹ Föregående år</a>{{else}}<span aria-disabled="true">‹ Föregående år</span>{{end}}
+    {{if .PreviousMonth}}<a href="{{.PreviousMonth}}">‹ Föregående månad</a>{{else}}<span aria-disabled="true">‹ Föregående månad</span>{{end}}
+    <a href="{{.Root}}index.html">Denna månad</a>
+    {{if .NextMonth}}<a href="{{.NextMonth}}">Nästa månad ›</a>{{else}}<span aria-disabled="true">Nästa månad ›</span>{{end}}
+    {{if .NextYear}}<a href="{{.NextYear}}">Nästa år ›</a>{{else}}<span aria-disabled="true">Nästa år ›</span>{{end}}
+  </nav>
+  <form class="jump" id="jump" data-root="{{.Root}}" hidden>
+    <label for="month">Månad</label>
+    <select id="month" name="month">{{range .Months}}<option value="{{printf "%02d" .Number}}"{{if eq .Number $.MonthNumber}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    <label for="year">År</label>
+    <select id="year" name="year">{{range .Years}}<option value="{{.}}"{{if eq . $.Year}} selected{{end}}>{{.}}</option>{{end}}</select>
+    <button type="submit">Visa</button>
+  </form>
+  <div class="calendar">
+    <table aria-label="Kalender för {{.Title}}">
+      <thead><tr><th scope="col" class="week">Vecka</th><th scope="col">Mån</th><th scope="col">Tis</th><th scope="col">Ons</th><th scope="col">Tor</th><th scope="col">Fre</th><th scope="col">Lör</th><th scope="col">Sön</th></tr></thead>
+      <tbody>
+      {{range .Weeks}}<tr>
+        <th scope="row" class="week">{{.Number}}</th>
+        {{range .Days}}{{if .InMonth}}<td{{if .RedDay}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday{{if .Evening}} eve{{end}}">{{.Holiday}}{{if .Evening}} (afton){{end}}</span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
+      </tr>{{end}}
+      </tbody>
+    </table>
+  </div>
+  <p>Helgdagar visas enligt dagens regler och kan avvika för historiska år.</p>
+</main>
+<script>
+  const form = document.getElementById("jump");
+  form.hidden = false;
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const root = new URL(form.dataset.root, document.baseURI);
+    const year = form.elements.year.value;
+    const month = form.elements.month.value;
+    window.location.href = new URL(`${year}/${month}/index.html`, root).href;
+  });
+</script>
+</body>
+</html>
