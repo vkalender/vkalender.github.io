@@ -10,7 +10,7 @@
       --page: #f3f6fa; --text: #17243b; --muted: #44546b; --surface: #fff;
       --border: #c8d4e2; --grid: #e1e7ef; --header: #edf2f8; --empty: #f8fafc;
       --week: #41618b; --red: #b51d32; --today: #e6eaf0; --persian: #67547c;
-      --link: #234f83; --disabled: #68778a; --frame: #e2eaf4;
+      --link: #234f83; --disabled: #68778a;
       color: var(--text); background: var(--page);
     }
     :root[data-theme="dark"] {
@@ -18,14 +18,41 @@
       --page: #111827; --text: #edf2f8; --muted: #bdcadd; --surface: #202c3c;
       --border: #60738b; --grid: #45566b; --header: #2d3d52; --empty: #192433;
       --week: #b2cef0; --red: #ff9aa6; --today: #354c65; --persian: #e0c5f1;
-      --link: #c2dcff; --disabled: #a4b2c4; --frame: #30425a;
+      --link: #c2dcff; --disabled: #a4b2c4;
     }
     body { margin: 0; padding: 2rem 1rem; font-size: .9375rem; }
     main { max-width: 70rem; margin: auto; }
-    .site-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
-    h1 { text-transform: capitalize; margin-bottom: .3rem; }
+    h1 { text-transform: capitalize; font-size: 1.15rem; margin: 0; white-space: nowrap; }
     p { color: var(--muted); }
     .calendar { overflow-x: auto; background: var(--surface); border-radius: .75rem; box-shadow: 0 2px 12px #17243b14; }
+    .calendar[data-season="winter"] { --season-bg: #dcecf7; }
+    .calendar[data-season="spring"] { --season-bg: #e4f2e4; }
+    .calendar[data-season="easter"] { --season-bg: #faf0c8; }
+    .calendar[data-season="midsummer"] { --season-bg: #e0f0d7; }
+    .calendar[data-season="summer"] { --season-bg: #fff1d2; }
+    .calendar[data-season="autumn"] { --season-bg: #f5e5d7; }
+    .calendar[data-season="halloween"] { --season-bg: #f7dfc9; }
+    .calendar[data-season="christmas"] { --season-bg: #dcecf7; }
+    :root[data-theme="dark"] .calendar[data-season="winter"],
+    :root[data-theme="dark"] .calendar[data-season="christmas"] { --season-bg: #293e53; }
+    :root[data-theme="dark"] .calendar[data-season="spring"],
+    :root[data-theme="dark"] .calendar[data-season="midsummer"] { --season-bg: #2e463e; }
+    :root[data-theme="dark"] .calendar[data-season="easter"],
+    :root[data-theme="dark"] .calendar[data-season="summer"] { --season-bg: #504733; }
+    :root[data-theme="dark"] .calendar[data-season="autumn"],
+    :root[data-theme="dark"] .calendar[data-season="halloween"] { --season-bg: #513b36; }
+    .calendar-header { position: relative; display: flex; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .7rem; background: var(--season-bg); }
+    .calendar[data-season="christmas"] .calendar-header { overflow: hidden; }
+    .snow {
+      position: absolute; inset: 0;
+      color: #7699b4; text-align: center; letter-spacing: 1rem; pointer-events: none;
+      animation: snowfall 5s linear infinite;
+    }
+    :root[data-theme="dark"] .snow { color: #c6deef; }
+    @keyframes snowfall { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+    @media (prefers-reduced-motion: reduce) {
+      .snow { animation: none; }
+    }
     table { border-collapse: collapse; width: 100%; min-width: 40rem; table-layout: fixed; font-size: inherit; }
     th, td { padding: .65rem; border: 1px solid var(--grid); vertical-align: top; text-align: left; }
     thead th { background: var(--header); font-size: .75rem; }
@@ -40,17 +67,18 @@
     .persian-date[hidden] { display: none; }
     .today-label { display: block; color: var(--link); font-size: .75rem; font-weight: 700; margin-top: .25rem; }
     .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
-    .navigation { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.25rem 0; padding: .5rem; background: var(--frame); border: 1px solid var(--border); border-radius: .75rem; }
-    .navigation a, .navigation span, select, button { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .4rem; font: inherit; }
-    .navigation a, .navigation span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; box-sizing: border-box; }
-    .navigation a { color: var(--link); background: var(--surface); text-decoration: none; }
+    .navigation { display: flex; align-items: center; position: relative; }
+    select, button { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .4rem; font: inherit; }
+    .navigation a, .navigation span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; box-sizing: border-box; border-radius: .4rem; }
+    .navigation a { color: var(--link); text-decoration: none; }
     .navigation a:hover { background: var(--header); }
     .navigation span { color: var(--disabled); }
     .theme-toggle { min-width: 2.75rem; min-height: 2.75rem; background: var(--surface); color: var(--link); cursor: pointer; }
-    .jump { margin: 1rem 0; }
-    .jump label { margin-right: .25rem; }
-    .jump select { margin-right: .6rem; background: var(--surface); color: var(--text); }
-    .jump button { color: white; background: #234f83; cursor: pointer; }
+    .jump { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin: 1rem 0; }
+    .jump[hidden] { display: none; }
+    .jump-field { display: inline-flex; align-items: center; gap: .25rem; }
+    .jump select { background: var(--surface); color: var(--text); }
+    .jump button[type="submit"] { color: white; background: #234f83; cursor: pointer; }
     .persian-control { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0; }
     .persian-control[hidden] { display: none; }
     .persian-control input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--link); }
@@ -61,39 +89,58 @@
       thead th { font-size: .65rem; }
       .week { width: 2rem; box-sizing: border-box; }
       td { height: 3.25rem; }
+      h1 { font-size: .9rem; }
+      .calendar-header { padding: .25rem .4rem; gap: .2rem; }
+      .navigation a, .navigation span { min-width: 2rem; font-size: .8rem; }
       .holiday, .today-label {
         position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
         overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
       }
     }
+    @media (max-width: 400px) {
+      h1 { font-size: .8rem; }
+      .season-icon { display: none; }
+    }
+    @media (max-width: 430px) {
+      .jump label {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+      }
+      .jump select { font-size: .875rem; padding: .5rem .3rem; }
+    }
   </style>
 </head>
 <body>
 <main data-year="{{.Year}}" data-month="{{.MonthNumber}}">
-  <header class="site-header">
-    <h1>{{.Title}}</h1>
-    <button id="theme-toggle" class="theme-toggle" type="button" hidden></button>
-  </header>
   <form class="jump" id="jump" data-root="{{.Root}}" hidden>
-    <label for="month">Månad</label>
-    <select id="month" name="month">{{range .Months}}<option value="{{printf "%02d" .Number}}"{{if eq .Number $.MonthNumber}} selected{{end}}>{{.Name}}</option>{{end}}</select>
-    <label for="year">År</label>
-    <select id="year" name="year">{{range .Years}}<option value="{{.}}"{{if eq . $.Year}} selected{{end}}>{{.}}</option>{{end}}</select>
+    <span class="jump-field">
+      <label for="month">Månad</label>
+      <select id="month" name="month">{{range .Months}}<option value="{{printf "%02d" .Number}}"{{if eq .Number $.MonthNumber}} selected{{end}}>{{.Name}}</option>{{end}}</select>
+    </span>
+    <span class="jump-field">
+      <label for="year">År</label>
+      <select id="year" name="year">{{range .Years}}<option value="{{.}}"{{if eq . $.Year}} selected{{end}}>{{.}}</option>{{end}}</select>
+    </span>
     <button type="submit">Visa</button>
+    <button id="theme-toggle" class="theme-toggle" type="button" hidden></button>
   </form>
   <div id="persian-control" class="persian-control" hidden>
     <input id="persian-toggle" type="checkbox" checked>
     <label for="persian-toggle">Persisk kalender: <span id="persian-months" lang="fa" dir="rtl"></span></label>
   </div>
   <p id="persian-error" role="status" hidden></p>
-  <nav class="navigation" aria-label="Navigera i kalendern">
+  <div class="calendar" data-season="{{.Season}}">
+    <header class="calendar-header">
+      {{if eq .Season "christmas"}}<span class="snow" aria-hidden="true">❄ · ❅ · ❄ · ❅</span>{{end}}
+      <h1>{{.Title}} <span class="season-icon" aria-hidden="true">{{if eq .Season "christmas"}}🎄{{else if eq .Season "winter"}}❄️{{else if eq .Season "spring"}}🌷{{else if eq .Season "easter"}}🐣{{else if eq .Season "midsummer"}}🌼{{else if eq .Season "summer"}}☀️{{else if eq .Season "halloween"}}🎃{{else}}🍂{{end}}</span></h1>
+      <nav class="navigation" aria-label="Navigera i kalendern">
     {{if .PreviousYear}}<a href="{{.PreviousYear}}" aria-label="Föregående år" title="Föregående år">&lt;&lt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Föregående år" title="Föregående år">&lt;&lt;</span>{{end}}
     {{if .PreviousMonth}}<a href="{{.PreviousMonth}}" aria-label="Föregående månad" title="Föregående månad">&lt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Föregående månad" title="Föregående månad">&lt;</span>{{end}}
     <a id="today-link" href="{{.Root}}index.html">Idag</a>
     {{if .NextMonth}}<a href="{{.NextMonth}}" aria-label="Nästa månad" title="Nästa månad">&gt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Nästa månad" title="Nästa månad">&gt;</span>{{end}}
     {{if .NextYear}}<a href="{{.NextYear}}" aria-label="Nästa år" title="Nästa år">&gt;&gt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Nästa år" title="Nästa år">&gt;&gt;</span>{{end}}
-  </nav>
-  <div class="calendar">
+      </nav>
+    </header>
     <table aria-label="Kalender för {{.Title}}">
       <thead><tr><th scope="col" class="week">Vecka</th><th scope="col">Mån</th><th scope="col">Tis</th><th scope="col">Ons</th><th scope="col">Tor</th><th scope="col">Fre</th><th scope="col">Lör</th><th scope="col">Sön</th></tr></thead>
       <tbody>

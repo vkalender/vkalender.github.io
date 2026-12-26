@@ -90,3 +90,31 @@ func TestMonthLayoutAndInvalidDate(t *testing.T) {
 		}
 	}
 }
+
+func TestSeasonFollowsViewedMonthAndEaster(t *testing.T) {
+	tests := []struct {
+		year   int
+		month  time.Month
+		season string
+	}{
+		{2024, time.January, "winter"},
+		{2024, time.March, "easter"},
+		{2024, time.April, "easter"},
+		{2026, time.March, "spring"},
+		{2026, time.April, "easter"},
+		{2026, time.June, "midsummer"},
+		{2026, time.August, "summer"},
+		{2026, time.October, "halloween"},
+		{2026, time.November, "autumn"},
+		{2026, time.December, "christmas"},
+	}
+	for _, tt := range tests {
+		m, err := NewMonth(tt.year, tt.month)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if m.Season != tt.season {
+			t.Errorf("%d-%02d season = %q, want %q", tt.year, tt.month, m.Season, tt.season)
+		}
+	}
+}

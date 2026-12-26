@@ -23,9 +23,11 @@ time zone, **Idag** returns to the current month, Persian dates can be shown
 or hidden, and the light/dark setting is remembered in the browser. Persian dates
 use the browser's calendar conversion; Iranian holidays
 are not included. Holiday definitions follow current Swedish rules and may not
-reflect historical changes. On narrow screens, holiday names remain available
-to screen readers but are hidden visually. To choose another month for the home
-page:
+reflect historical changes. The calendar has seasonal colours, including an
+Easter theme in months containing Easter holidays and snowfall in December.
+Reduced-motion settings disable the animation. On narrow screens, holiday names
+remain available to screen readers but are hidden
+visually. To choose another month for the home page:
 
 ```sh
 go run ./cmd/build -month 2024-12

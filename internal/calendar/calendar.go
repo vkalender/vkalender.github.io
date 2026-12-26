@@ -27,9 +27,29 @@ type Week struct {
 }
 
 type Month struct {
-	Name  string
-	Title string
-	Weeks []Week
+	Name   string
+	Title  string
+	Season string
+	Weeks  []Week
+}
+
+func season(month time.Month) string {
+	switch month {
+	case time.December:
+		return "christmas"
+	case time.January, time.February:
+		return "winter"
+	case time.March, time.April, time.May:
+		return "spring"
+	case time.June:
+		return "midsummer"
+	case time.July, time.August:
+		return "summer"
+	case time.October:
+		return "halloween"
+	default:
+		return "autumn"
+	}
 }
 
 // NewMonth builds Monday-to-Sunday weeks for a Swedish calendar month.
@@ -42,7 +62,7 @@ func NewMonth(year int, month time.Month) (Month, error) {
 	start := first.AddDate(0, 0, -(int(first.Weekday())+6)%7)
 	holidays := cal.Calendar{Holidays: se.Holidays}
 	name := monthNames[month-1]
-	result := Month{Name: name, Title: fmt.Sprintf("%s %d", name, year)}
+	result := Month{Name: name, Title: fmt.Sprintf("%s %d", name, year), Season: season(month)}
 
 	for weekStart := start; weekStart.Before(first.AddDate(0, 1, 0)); weekStart = weekStart.AddDate(0, 0, 7) {
 		_, number := weekStart.ISOWeek()
@@ -57,6 +77,10 @@ func NewMonth(year int, month time.Month) (Month, error) {
 				day.Holiday = holiday.Name
 				day.Evening = holiday.Type == cal.ObservanceOther
 				day.RedDay = day.RedDay || holiday.Type == cal.ObservancePublic
+				switch holiday.Name {
+				case "Långfredagen", "Påskdagen", "Annandag påsk":
+					result.Season = "easter"
+				}
 			}
 			week.Days[i] = day
 		}

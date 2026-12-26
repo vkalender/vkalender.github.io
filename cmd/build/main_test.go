@@ -29,11 +29,18 @@ func TestBuild(t *testing.T) {
 			`href="2024/11/index.html" aria-label="Föregående månad" title="Föregående månad">&lt;</a>`,
 			`href="2025/01/index.html" aria-label="Nästa månad" title="Nästa månad">&gt;</a>`,
 			`href="2025/12/index.html" aria-label="Nästa år" title="Nästa år">&gt;&gt;</a>`,
-			"</nav>\n  <div class=\"calendar\">",
+			`<div class="calendar" data-season="christmas">`,
+			`<span class="snow" aria-hidden="true">`,
+			`<h1>december 2024 <span class="season-icon"`,
 			`<option value="2024" selected>`, `<option value="12" selected>`,
 		}},
 		{"2024/06/index.html", []string{
+			`data-season="midsummer"`,
 			`<td data-day="21" class="red"><span class="date">21</span><span class="holiday">Midsommarafton</span></td>`,
+		}},
+		{"2025/04/index.html", []string{
+			`data-season="easter"`,
+			`<td data-day="18" class="red"><span class="date">18</span><span class="holiday">Långfredagen</span></td>`,
 		}},
 		{"2023/12/index.html", []string{
 			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton</span></td>`,
@@ -59,6 +66,9 @@ func TestBuild(t *testing.T) {
 		for _, want := range tt.want {
 			if !strings.Contains(string(page), want) {
 				t.Errorf("%s does not contain %q", tt.path, want)
+			}
+			if strings.Contains(string(page), `class="birthday"`) || strings.Contains(string(page), "🎂") {
+				t.Errorf("%s still contains birthday markers", tt.path)
 			}
 		}
 		if tt.path == "index.html" {
