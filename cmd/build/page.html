@@ -5,39 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{.Title}} – Veckokalender</title>
   <style>
-    :root { color-scheme: light; font-family: system-ui, sans-serif; color: #17243b; background: #f3f6fa; }
+    :root {
+      color-scheme: light; font-family: system-ui, sans-serif;
+      --page: #f3f6fa; --text: #17243b; --muted: #44546b; --surface: #fff;
+      --border: #c8d4e2; --grid: #e1e7ef; --header: #edf2f8; --empty: #f8fafc;
+      --week: #41618b; --red: #b51d32; --today: #e6eaf0; --persian: #67547c;
+      --link: #234f83; --disabled: #68778a; --frame: #e2eaf4;
+      color: var(--text); background: var(--page);
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --page: #111827; --text: #edf2f8; --muted: #bdcadd; --surface: #202c3c;
+      --border: #60738b; --grid: #45566b; --header: #2d3d52; --empty: #192433;
+      --week: #b2cef0; --red: #ff9aa6; --today: #354c65; --persian: #e0c5f1;
+      --link: #c2dcff; --disabled: #a4b2c4; --frame: #30425a;
+    }
     body { margin: 0; padding: 2rem 1rem; font-size: .9375rem; }
     main { max-width: 70rem; margin: auto; }
+    .site-header { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
     h1 { text-transform: capitalize; margin-bottom: .3rem; }
-    p { color: #44546b; }
-    .calendar { overflow-x: auto; background: white; border-radius: .75rem; box-shadow: 0 2px 12px #17243b14; }
+    p { color: var(--muted); }
+    .calendar { overflow-x: auto; background: var(--surface); border-radius: .75rem; box-shadow: 0 2px 12px #17243b14; }
     table { border-collapse: collapse; width: 100%; min-width: 40rem; table-layout: fixed; font-size: inherit; }
-    th, td { padding: .65rem; border: 1px solid #e1e7ef; vertical-align: top; text-align: left; }
-    thead th { background: #edf2f8; font-size: .75rem; }
-    .week { width: 2.5rem; color: #41618b; font-weight: 700; }
+    th, td { padding: .65rem; border: 1px solid var(--grid); vertical-align: top; text-align: left; }
+    thead th { background: var(--header); font-size: .75rem; }
+    .week { width: 2.5rem; color: var(--week); font-weight: 700; }
     tbody .week { font-size: .8125rem; }
     td { height: 5rem; }
-    .empty { background: #f8fafc; }
-    .red { color: #b51d32; }
-    td.today { background: #e6eaf0; box-shadow: inset 0 0 0 2px #41618b; }
+    .empty { background: var(--empty); }
+    .red { color: var(--red); }
+    td.today { background: var(--today); box-shadow: inset 0 0 0 2px var(--week); }
     .date { font-size: .8125rem; font-weight: 700; }
-    .persian-date { display: block; color: #67547c; font-size: .6875rem; margin-top: .2rem; }
+    .persian-date { display: block; color: var(--persian); font-size: .6875rem; margin-top: .2rem; }
     .persian-date[hidden] { display: none; }
-    .today-label { display: block; color: #234f83; font-size: .75rem; font-weight: 700; margin-top: .25rem; }
+    .today-label { display: block; color: var(--link); font-size: .75rem; font-weight: 700; margin-top: .25rem; }
     .holiday { display: block; font-size: .8rem; margin-top: .35rem; overflow-wrap: anywhere; }
-    .navigation { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.25rem 0; }
-    .navigation a, .navigation span, select, button { padding: .5rem .7rem; border: 1px solid #c8d4e2; border-radius: .4rem; font: inherit; }
+    .navigation { display: flex; justify-content: center; align-items: center; gap: .5rem; margin: 1.25rem 0; padding: .5rem; background: var(--frame); border: 1px solid var(--border); border-radius: .75rem; }
+    .navigation a, .navigation span, select, button { padding: .5rem .7rem; border: 1px solid var(--border); border-radius: .4rem; font: inherit; }
     .navigation a, .navigation span { display: inline-flex; align-items: center; justify-content: center; min-width: 2.75rem; min-height: 2.75rem; box-sizing: border-box; }
-    .navigation a { color: #234f83; background: white; text-decoration: none; }
-    .navigation a:hover { background: #edf2f8; }
-    .navigation span { color: #68778a; }
+    .navigation a { color: var(--link); background: var(--surface); text-decoration: none; }
+    .navigation a:hover { background: var(--header); }
+    .navigation span { color: var(--disabled); }
+    .theme-toggle { min-width: 2.75rem; min-height: 2.75rem; background: var(--surface); color: var(--link); cursor: pointer; }
     .jump { margin: 1rem 0; }
     .jump label { margin-right: .25rem; }
-    .jump select { margin-right: .6rem; }
+    .jump select { margin-right: .6rem; background: var(--surface); color: var(--text); }
     .jump button { color: white; background: #234f83; cursor: pointer; }
     .persian-control { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin: 1rem 0; }
-    .persian-control p { margin: 0; }
-    .persian-control button { background: white; color: #234f83; cursor: pointer; }
+    .persian-control[hidden] { display: none; }
+    .persian-control input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--link); }
     @media (max-width: 700px) {
       body { padding: 1rem .5rem; }
       table { min-width: 0; }
@@ -54,7 +70,10 @@
 </head>
 <body>
 <main data-year="{{.Year}}" data-month="{{.MonthNumber}}">
-  <h1>{{.Title}}</h1>
+  <header class="site-header">
+    <h1>{{.Title}}</h1>
+    <button id="theme-toggle" class="theme-toggle" type="button" hidden></button>
+  </header>
   <form class="jump" id="jump" data-root="{{.Root}}" hidden>
     <label for="month">Månad</label>
     <select id="month" name="month">{{range .Months}}<option value="{{printf "%02d" .Number}}"{{if eq .Number $.MonthNumber}} selected{{end}}>{{.Name}}</option>{{end}}</select>
@@ -62,10 +81,11 @@
     <select id="year" name="year">{{range .Years}}<option value="{{.}}"{{if eq . $.Year}} selected{{end}}>{{.}}</option>{{end}}</select>
     <button type="submit">Visa</button>
   </form>
-  <div class="persian-control">
-    <p id="persian-summary" hidden>Persisk kal: <span id="persian-months" lang="fa" dir="rtl"></span></p>
-    <button id="persian-toggle" type="button" aria-pressed="true" hidden>Dölj persiska datum</button>
+  <div id="persian-control" class="persian-control" hidden>
+    <input id="persian-toggle" type="checkbox" checked>
+    <label for="persian-toggle">Persisk kalender: <span id="persian-months" lang="fa" dir="rtl"></span></label>
   </div>
+  <p id="persian-error" role="status" hidden></p>
   <nav class="navigation" aria-label="Navigera i kalendern">
     {{if .PreviousYear}}<a href="{{.PreviousYear}}" aria-label="Föregående år" title="Föregående år">&lt;&lt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Föregående år" title="Föregående år">&lt;&lt;</span>{{end}}
     {{if .PreviousMonth}}<a href="{{.PreviousMonth}}" aria-label="Föregående månad" title="Föregående månad">&lt;</a>{{else}}<span role="link" aria-disabled="true" aria-label="Föregående månad" title="Föregående månad">&lt;</span>{{end}}
@@ -79,7 +99,7 @@
       <tbody>
       {{range .Weeks}}<tr>
         <th scope="row" class="week">{{.Number}}</th>
-        {{range .Days}}{{if .InMonth}}<td data-day="{{.Number}}"{{if or .RedDay .Evening}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday">{{.Holiday}}{{if .Evening}} (afton){{end}}</span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
+        {{range .Days}}{{if .InMonth}}<td data-day="{{.Number}}"{{if or .RedDay .Evening}} class="red"{{end}}><span class="date">{{.Number}}</span>{{if .Holiday}}<span class="holiday">{{.Holiday}}</span>{{end}}</td>{{else}}<td class="empty"></td>{{end}}{{end}}
       </tr>{{end}}
       </tbody>
     </table>
@@ -131,10 +151,55 @@
     window.location.href = new URL(`${year}/${month}/index.html`, root).href;
   });
 </script>
+<script id="settings-script">
+  const settings = {
+    read(key, fallback) {
+      try {
+        return window.localStorage.getItem(key) ?? fallback;
+      } catch (error) {
+        if (error.name !== "SecurityError") throw error;
+        console.warn("Could not read setting:", key, error);
+        return fallback;
+      }
+    },
+    write(key, value) {
+      try {
+        window.localStorage.setItem(key, value);
+      } catch (error) {
+        if (error.name !== "SecurityError" && error.name !== "QuotaExceededError") throw error;
+        console.warn("Could not save setting:", key, error);
+      }
+    }
+  };
+</script>
+<script id="theme-script">
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeKey = "week-calendar.theme";
+  const savedTheme = settings.read(themeKey, "");
+  let darkTheme = savedTheme === "dark" ||
+    (savedTheme !== "light" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+  function showTheme() {
+    document.documentElement.dataset.theme = darkTheme ? "dark" : "light";
+    themeToggle.textContent = darkTheme ? "☀" : "☾";
+    const label = darkTheme ? "Byt till ljust läge" : "Byt till mörkt läge";
+    themeToggle.setAttribute("aria-label", label);
+    themeToggle.title = label;
+  }
+
+  showTheme();
+  themeToggle.hidden = false;
+  themeToggle.addEventListener("click", () => {
+    darkTheme = !darkTheme;
+    showTheme();
+    settings.write(themeKey, darkTheme ? "dark" : "light");
+  });
+</script>
 <script id="persian-script">
   const persianCalendar = document.querySelector("main");
+  const persianControl = document.getElementById("persian-control");
   const persianToggle = document.getElementById("persian-toggle");
-  const persianSummary = document.getElementById("persian-summary");
+  const persianError = document.getElementById("persian-error");
   const persianMonths = document.getElementById("persian-months");
   const persianFormatter = new Intl.DateTimeFormat("fa-IR-u-ca-persian", {
     timeZone: "UTC", year: "numeric", month: "long", day: "numeric"
@@ -142,8 +207,8 @@
   const persianPreferenceKey = "week-calendar.persian-visible";
 
   if (persianFormatter.resolvedOptions().calendar !== "persian") {
-    persianSummary.textContent = "Persiska datum stöds inte av din webbläsare.";
-    persianSummary.hidden = false;
+    persianError.textContent = "Persiska datum stöds inte av din webbläsare.";
+    persianError.hidden = false;
   } else {
     const persianDates = [];
     const monthNames = [];
@@ -166,32 +231,19 @@
     }
     persianMonths.textContent = monthNames.join(" – ");
 
-    let persianVisible = true;
-    try {
-      persianVisible = window.localStorage.getItem(persianPreferenceKey) !== "false";
-    } catch (error) {
-      if (error.name !== "SecurityError") throw error;
-      console.warn("Could not read the Persian date preference:", error);
-    }
+    let persianVisible = settings.read(persianPreferenceKey, "true") !== "false";
 
     function showPersianDates() {
       for (const label of persianDates) label.hidden = !persianVisible;
-      persianSummary.hidden = !persianVisible;
-      persianToggle.textContent = persianVisible ? "Dölj persiska datum" : "Visa persiska datum";
-      persianToggle.setAttribute("aria-pressed", String(persianVisible));
+      persianToggle.checked = persianVisible;
     }
 
     showPersianDates();
-    persianToggle.hidden = false;
-    persianToggle.addEventListener("click", () => {
-      persianVisible = !persianVisible;
+    persianControl.hidden = false;
+    persianToggle.addEventListener("change", () => {
+      persianVisible = persianToggle.checked;
       showPersianDates();
-      try {
-        window.localStorage.setItem(persianPreferenceKey, String(persianVisible));
-      } catch (error) {
-        if (error.name !== "SecurityError" && error.name !== "QuotaExceededError") throw error;
-        console.warn("Could not save the Persian date preference:", error);
-      }
+      settings.write(persianPreferenceKey, String(persianVisible));
     });
   }
 </script>

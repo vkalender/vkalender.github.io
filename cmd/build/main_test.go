@@ -17,12 +17,13 @@ func TestBuild(t *testing.T) {
 		want []string
 	}{
 		{"index.html", []string{
-			"december 2024", ">48</th>", ">1</th>", "Juldagen", "Julafton (afton)", "Nyårsafton (afton)",
+			"december 2024", ">48</th>", ">1</th>", "Juldagen", "Julafton", "Nyårsafton",
 			`<main data-year="2024" data-month="12">`,
-			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton (afton)</span></td>`,
-			`<td data-day="31" class="red"><span class="date">31</span><span class="holiday">Nyårsafton (afton)</span></td>`,
+			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton</span></td>`,
+			`<td data-day="31" class="red"><span class="date">31</span><span class="holiday">Nyårsafton</span></td>`,
 			`<td data-day="23"><span class="date">23</span></td>`,
-			`<p id="persian-summary" hidden>Persisk kal: <span id="persian-months" lang="fa" dir="rtl"></span></p>`,
+			`<input id="persian-toggle" type="checkbox" checked>`,
+			`<label for="persian-toggle">Persisk kalender: <span id="persian-months" lang="fa" dir="rtl"></span></label>`,
 			`id="today-link" href="index.html">Idag</a>`,
 			`href="2023/12/index.html" aria-label="Föregående år" title="Föregående år">&lt;&lt;</a>`,
 			`href="2024/11/index.html" aria-label="Föregående månad" title="Föregående månad">&lt;</a>`,
@@ -32,10 +33,10 @@ func TestBuild(t *testing.T) {
 			`<option value="2024" selected>`, `<option value="12" selected>`,
 		}},
 		{"2024/06/index.html", []string{
-			`<td data-day="21" class="red"><span class="date">21</span><span class="holiday">Midsommarafton (afton)</span></td>`,
+			`<td data-day="21" class="red"><span class="date">21</span><span class="holiday">Midsommarafton</span></td>`,
 		}},
 		{"2023/12/index.html", []string{
-			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton (afton)</span></td>`,
+			`<td data-day="24" class="red"><span class="date">24</span><span class="holiday">Julafton</span></td>`,
 		}},
 		{"2025/01/index.html", []string{
 			"januari 2025", `href="../../2024/12/index.html"`, `href="../../2026/01/index.html"`,
@@ -62,11 +63,11 @@ func TestBuild(t *testing.T) {
 		}
 		if tt.path == "index.html" {
 			html := string(page)
-			if strings.Contains(html, "Veckonummer enligt") || strings.Contains(html, "Helgdagar visas enligt") {
+			if strings.Contains(html, "Veckonummer enligt") || strings.Contains(html, "Helgdagar visas enligt") || strings.Contains(html, "(afton)") {
 				t.Error("removed descriptions are still present")
 			}
-			if strings.Index(html, `id="persian-summary"`) > strings.Index(html, `id="persian-toggle"`) {
-				t.Error("Persian calendar label should appear before its toggle")
+			if strings.Index(html, `id="persian-toggle"`) > strings.Index(html, `for="persian-toggle"`) {
+				t.Error("Persian calendar checkbox should appear before its label")
 			}
 		}
 	}

@@ -5,6 +5,7 @@ const vm = require("node:vm");
 const path = require("node:path");
 
 const page = fs.readFileSync(path.join(__dirname, "page.html"), "utf8");
+const settings = page.match(/<script id="settings-script">([\s\S]*?)<\/script>/)[1];
 const script = page.match(/<script id="persian-script">([\s\S]*?)<\/script>/)[1];
 
 function openCalendar(year, month, days, storage = new Map(), intl = Intl) {
@@ -20,14 +21,13 @@ function openCalendar(year, month, days, storage = new Map(), intl = Intl) {
     querySelectorAll() { return [...cells.values()]; },
   };
   const toggle = {
-    hidden: true,
-    attributes: {},
-    setAttribute(key, value) { this.attributes[key] = value; },
-    addEventListener(type, handler) { this.click = handler; },
+    checked: true,
+    addEventListener(type, handler) { this.change = handler; },
   };
-  const summary = {hidden: true};
+  const control = {hidden: true};
+  const error = {hidden: true};
   const months = {};
-  const elements = {"persian-toggle": toggle, "persian-summary": summary, "persian-months": months};
+  const elements = {"persian-toggle": toggle, "persian-control": control, "persian-error": error, "persian-months": months};
   const document = {
     querySelector() { return calendar; },
     getElementById(id) { return elements[id]; },
@@ -39,8 +39,8 @@ function openCalendar(year, month, days, storage = new Map(), intl = Intl) {
     getItem(key) { return storage.has(key) ? storage.get(key) : null; },
     setItem(key, value) { storage.set(key, value); },
   }};
-  vm.runInNewContext(script, {document, window, Intl: intl, Date, console});
-  return {cells, toggle, summary, months};
+  vm.runInNewContext(settings + script, {document, window, Intl: intl, Date, console});
+  return {cells, toggle, control, error, months};
 }
 
 test("Persian dates cross Nowruz and leap years correctly", () => {
@@ -59,26 +59,27 @@ test("Persian dates cross Nowruz and leap years correctly", () => {
 test("the Persian date preference persists across months", () => {
   const storage = new Map();
   const first = openCalendar(2024, 3, [19, 20], storage);
-  assert.equal(first.toggle.hidden, false);
+  assert.equal(first.control.hidden, false);
   assert.equal(first.cells.get(20).label.hidden, false);
-  first.toggle.click();
+  first.toggle.checked = false;
+  first.toggle.change();
   assert.equal(first.cells.get(20).label.hidden, true);
-  assert.equal(first.summary.hidden, true);
-  assert.equal(first.toggle.attributes["aria-pressed"], "false");
+  assert.equal(first.toggle.checked, false);
 
   const next = openCalendar(2024, 4, [19, 20], storage);
   assert.equal(next.cells.get(20).label.hidden, true);
-  next.toggle.click();
+  assert.equal(next.toggle.checked, false);
+  next.toggle.checked = true;
+  next.toggle.change();
   assert.equal(next.cells.get(20).label.hidden, false);
-  assert.equal(next.summary.hidden, false);
-  assert.equal(next.toggle.attributes["aria-pressed"], "true");
+  assert.equal(next.toggle.checked, true);
 });
 
 test("unsupported Persian calendars are reported rather than mislabelled", () => {
   const intl = {DateTimeFormat: class { resolvedOptions() { return {calendar: "gregory"}; } }};
   const result = openCalendar(2024, 3, [20], new Map(), intl);
-  assert.equal(result.toggle.hidden, true);
-  assert.equal(result.summary.hidden, false);
-  assert.match(result.summary.textContent, /stöds inte/);
+  assert.equal(result.control.hidden, true);
+  assert.equal(result.error.hidden, false);
+  assert.match(result.error.textContent, /stöds inte/);
   assert.equal(result.cells.get(20).label, undefined);
 });

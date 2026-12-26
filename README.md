@@ -1,8 +1,8 @@
 # Veckokalender
 
 A Swedish month calendar with ISO week numbers, public holidays and eves.
-Sundays, public holidays and eves are displayed in red, with eves labelled
-separately. Eves are not public holidays by themselves, and whether someone
+Sundays, public holidays and eves are displayed in red. Eves are not public
+holidays by themselves, and whether someone
 has the day off depends on their workplace and agreement.
 
 ## Run locally
@@ -19,8 +19,9 @@ go run ./cmd/build
 Open `public/index.html` in a browser. By default, the home page shows the
 current month in Sweden. Use the navigation links or selectors to browse
 1900–2100. With JavaScript enabled, today's date is highlighted using Sweden's
-time zone, **Idag** returns to the current month, and Persian dates can be shown
-or hidden. Persian dates use the browser's calendar conversion; Iranian holidays
+time zone, **Idag** returns to the current month, Persian dates can be shown
+or hidden, and the light/dark setting is remembered in the browser. Persian dates
+use the browser's calendar conversion; Iranian holidays
 are not included. Holiday definitions follow current Swedish rules and may not
 reflect historical changes. On narrow screens, holiday names remain available
 to screen readers but are hidden visually. To choose another month for the home
